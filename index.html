@@ -1,12 +1,53 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Paletas</title>
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
+    <header>
+        <h1>Generador de Paletas</h1>
+        <p>Crea paletas armónicas de colores con un clic.</p>
+    </header>
+    <main>
+        <section>
+            <h2>Configura tu paleta</h2>
+            <fieldset>
+                <legend>Tamaño de la paleta</legend>
+                <input type="radio" id="size-6" name="size" value="6" checked>
+                <label for="size-6">6 colores</label>
+                <input type="radio" id="size-8" name="size" value="8">
+                <label for="size-8">8 colores</label>
+                <input type="radio" id="size-9" name="size" value="9">
+                <label for="size-9">9 colores</label>
+
+            </fieldset>
+            <fieldset>
+                <legend>Formato del código de colores</legend>
+                <input type="radio" id="format-hsl" name="format" value="hsl" checked>
+                <label for="format-hsl">HSL</label>
+                <input type="radio" id="format-rgba" name="format" value="rgba">
+                <label for="format-rgba">RGBA</label>
+            </fieldset>
+            <button id="btn-generate">Generar paleta</button>
+        </section>
+        <section>
+            <h2>Paleta generada</h2>
+            <div id="palette-container">
+                <p>No se pudo generar la paleta. Recarga la página.</p>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>Realizado por Holguer Quimbita</p>
+        <a href="https://github.com/hquimbita/ProyectoM1_Holguer">Ver el código en GitHub</a>
+    </footer>
+    <div id="toast"></div>
     <script src="js/app.js"></script>
 </body>
+
 </html>
