@@ -233,6 +233,7 @@ fieldset input[type="radio"]:focus-visible + label {
 }
 
 .color-card {
+    position: relative;   /* referencia para ubicar el candado */
     background: var(--color-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
@@ -240,7 +241,12 @@ fieldset input[type="radio"]:focus-visible + label {
 }
 
 .color-swatch {
+    display: block;
+    width: 100%;
     height: 144px;
+    border: 0;
+    padding: 0;
+    cursor: copy;
 }
 
 .color-hex,
@@ -319,7 +325,8 @@ footer a:hover {
     font-weight: 500;
     white-space: nowrap;
     opacity: 0;
-    transition: opacity 200ms ease-out;
+    visibility: hidden;   /* oculto también para lectores de pantalla */
+    transition: opacity 200ms ease-out, visibility 200ms;
     pointer-events: none;
 }
 
@@ -329,6 +336,7 @@ footer a:hover {
 
 #toast.visible {
     opacity: 1;
+    visibility: visible;
 }
 
 
@@ -450,5 +458,469 @@ footer a:hover {
 
     footer {
         margin-top: var(--space-xl);
+    }
+}
+
+
+/* =============================================
+   10. Con 8 colores: 2 filas de 4
+   ============================================= */
+/* Entre 1100 y 1279 px la paleta queda angosta por los controles al lado, así que ahí se mantienen 3 columnas */
+@media (min-width: 800px) and (max-width: 1099px), (min-width: 1280px) {
+    #palette-container[data-size="8"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    #palette-container[data-size="8"] .color-hex,
+    #palette-container[data-size="8"] .color-code {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    #palette-container[data-size="8"] .color-code {
+        font-size: 11px;
+    }
+}
+
+
+/* =============================================
+   11. Extras: copiar, bloquear, guardar y animaciones
+   ============================================= */
+
+/* Texto de ayuda bajo el botón */
+.hint {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--color-text-muted);
+}
+
+/* Encabezado de la paleta con el botón Guardar */
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+#btn-save,
+.saved-delete {
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-card);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+#btn-save {
+    min-height: 40px;
+    padding: 0 var(--space-md);
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+
+#btn-save:hover,
+.saved-delete:hover {
+    background: var(--color-selected);
+}
+
+/* Aviso "Copiar" al pasar sobre un color */
+.color-swatch::after {
+    content: 'Copiar';
+    display: inline-block;
+    margin: var(--space-sm);
+    padding: 2px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(24, 24, 27, 0.85);
+    color: var(--color-on-primary);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.color-swatch:hover::after,
+.color-swatch:focus-visible::after {
+    opacity: 1;
+}
+
+.color-swatch:focus-visible {
+    outline-offset: -4px;
+}
+
+/* Candado */
+.lock-btn {
+    position: absolute;
+    top: var(--space-sm);
+    right: var(--space-sm);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+}
+
+.lock-btn:hover {
+    background: var(--color-card);
+}
+
+.color-card.locked {
+    border: 2px solid var(--color-primary);
+}
+
+.color-card.locked .lock-btn {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* Paletas guardadas */
+.saved {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.saved h2 {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+#saved-empty {
+    font-size: 14px;
+    color: var(--color-text-muted);
+}
+
+#saved-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+#saved-list li {
+    display: flex;
+    gap: var(--space-sm);
+}
+
+.saved-load {
+    flex: 1;
+    display: flex;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.saved-load span {
+    flex: 1;
+}
+
+.saved-delete {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius);
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Animación de entrada de las tarjetas */
+@keyframes card-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.color-card.animate {
+    animation: card-in 260ms ease-out both;
+    animation-delay: calc(var(--i) * 35ms);   /* una tras otra */
+}
+
+/* Escritorio: las paletas guardadas van bajo los controles */
+@media (min-width: 1100px) {
+    main {
+        grid-template-areas:
+            "controls results"
+            "saved results";
+    }
+
+    .controls {
+        grid-area: controls;
+    }
+
+    .results {
+        grid-area: results;
+    }
+
+    .saved {
+        grid-area: saved;
+    }
+
+    .color-swatch {
+        height: 76px;
+    }
+}
+
+/* =============================================
+   12. Escritorio: toda la aplicación en una sola pantalla, sin bajar
+   ============================================= */
+@media (min-width: 1100px) and (min-height: 440px) {
+    html,
+    body {
+        height: 100%;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;   /* la página no se desplaza */
+    }
+
+    header,
+    main,
+    footer {
+        width: 100%;
+    }
+
+    header {
+        flex: none;
+        padding-top: var(--space-md);
+        padding-bottom: 12px;
+    }
+
+    header h1 {
+        font-size: 28px;
+        line-height: 34px;
+    }
+
+    header p {
+        margin-top: 2px;
+        font-size: 15px;
+        line-height: 22px;
+    }
+
+    /* main ocupa todo el alto que sobra entre el header y el footer */
+    main {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: var(--space-md) var(--space-xl);
+        padding-bottom: 12px;
+    }
+
+    .controls {
+        padding: 20px;
+        gap: var(--space-md);
+    }
+
+    /* Las paletas guardadas usan el espacio libre bajo los controles y se desplazan solas */
+    .saved {
+        align-self: stretch;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .results {
+        min-height: 0;
+        height: 100%;
+        gap: 12px;
+    }
+
+    /* La cuadrícula llena el alto disponible y las filas se reparten el espacio */
+    #palette-container {
+        flex: 1;
+        min-height: 0;
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .color-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .color-swatch {
+        flex: 1;
+        height: auto;
+        min-height: 32px;
+    }
+
+    .color-hex {
+        padding-top: 10px;
+    }
+
+    .color-code {
+        padding-bottom: 10px;
+    }
+
+    footer {
+        flex: none;
+        margin-top: 0;
+        padding-bottom: 12px;
+        row-gap: var(--space-sm);
+        font-size: 13px;
+    }
+
+    footer::before {
+        margin-bottom: 0;
+    }
+
+    footer p,
+    footer a {
+        font-size: 13px;
+    }
+}
+
+/* =============================================
+   13. Escritorio compacto: para que todo entre también en pantallas bajas
+       (laptops de 768 px con la barra del navegador, o con zoom)
+   ============================================= */
+@media (min-width: 1100px) and (min-height: 440px) {
+    /* Título y descripción en una sola línea */
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: var(--space-md);
+        padding-top: 14px;
+        padding-bottom: 10px;
+    }
+
+    header h1 {
+        font-size: 24px;
+        line-height: 30px;
+    }
+
+    header p {
+        margin-top: 0;
+        font-size: 14px;
+    }
+
+    main {
+        grid-template-columns: 370px minmax(0, 1fr);
+        gap: 12px var(--space-lg);
+    }
+
+    /* El título del panel solo lo leen los lectores de pantalla */
+    .controls {
+        position: relative;
+        padding: var(--space-md);
+        gap: 12px;
+    }
+
+    .controls h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    legend {
+        margin-bottom: 6px;
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    fieldset label {
+        min-height: 36px;
+        margin-right: 3px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+
+    #btn-generate {
+        min-height: 40px;
+    }
+
+    .saved h2 {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    #saved-empty {
+        font-size: 13px;
+    }
+
+    .results-header h2 {
+        font-size: 18px;
+        line-height: 24px;
+    }
+
+    #btn-save {
+        min-height: 36px;
+        font-size: 13px;
+    }
+
+    footer {
+        padding-bottom: var(--space-sm);
+    }
+
+    footer p,
+    footer a {
+        font-size: 12px;
+    }
+}
+
+/* Columna izquierda repartida 50 / 50: configuración arriba y paletas guardadas abajo */
+@media (min-width: 1100px) and (min-height: 440px) {
+    main {
+        grid-template-rows: minmax(min-content, 1fr) minmax(0, 1fr);
+    }
+
+    .controls {
+        align-self: stretch;
+    }
+
+    /* Que el tamaño de la paleta no empuje las filas de la izquierda */
+    .results {
+        contain: size;
+    }
+
+    #btn-generate {
+        margin-top: auto;   /* el botón queda al final del panel */
+    }
+
+    .saved {
+        padding: var(--space-md);
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+    }
+}
+
+/* En pantallas bajas se oculta la ayuda: "Copiar" aparece igual al pasar el mouse */
+@media (min-width: 1100px) and (min-height: 440px) and (max-height: 760px) {
+    .hint {
+        display: none;
+    }
+}
+
+/* Respeta a quien pide menos movimiento en su sistema */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

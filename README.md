@@ -13,17 +13,30 @@ Aplicación web estática que genera paletas de colores aleatorias y armónicas 
 - Generar una paleta con el botón **Generar paleta**.
 - Elegir el tamaño de la paleta: **6, 8 o 9 colores**.
 - Elegir el formato del código: **HSL** o **RGBA**.
+- Elegir el estilo de la paleta: **Vibrante, Pastel, Oscura, Apagada o Neón**.
 - Cada color se muestra con su **código HEX** y su código en el formato elegido.
 - Aviso de confirmación (toast) al generar una paleta.
 - Al abrir la página se genera una primera paleta automáticamente.
-- Diseño adaptable a escritorio y celular.
+- Al cambiar el formato, los códigos se actualizan al instante sin cambiar los colores.
+- Diseño adaptable: en escritorio **toda la aplicación cabe en una sola pantalla, sin desplazarse**: los controles van a la izquierda, la paleta a la derecha y las tarjetas se estiran para ocupar el alto disponible. La cuadrícula se adapta al tamaño (6 → 2 filas de 3, 8 → 2 filas de 4, 9 → 3 filas de 3). En celular se apila en 2 columnas.
+
+### Extras (extra credit)
+
+- **Copiar al portapapeles:** al hacer clic en un color se copia su HEX y aparece un aviso.
+- **Bloqueo de colores:** el candado de cada tarjeta mantiene ese color al generar una paleta nueva.
+- **Paletas guardadas en localStorage:** el botón *Guardar paleta* guarda la paleta actual (hasta 12). Se pueden volver a cargar o eliminar, y se conservan al recargar la página.
+- **Animaciones sutiles:** las tarjetas aparecen con un fundido escalonado. Se desactivan si el sistema del usuario pide reducir el movimiento.
+- **Mejoras visuales de UI:** diseño basado en el sistema de diseño generado con Google Stitch.
 
 ## Cómo usarla
 
 1. Elige el tamaño de la paleta (6, 8 o 9 colores).
-2. Elige el formato del código (HSL o RGBA).
+2. Elige el estilo de la paleta y el formato del código (HSL o RGBA).
 3. Pulsa **Generar paleta**.
 4. Cada vez que pulses el botón se genera una paleta nueva con la configuración elegida.
+5. Haz clic en un color para copiar su HEX.
+6. Usa el candado de un color para conservarlo en la próxima paleta.
+7. Pulsa **Guardar paleta** para guardarla en la lista de *Paletas guardadas*; haz clic en una paleta guardada para volver a cargarla.
 
 ## Cómo ejecutarla localmente
 
@@ -74,6 +87,20 @@ En lugar de generar valores RGB al azar, los colores se generan en el modelo **H
 - La **saturación** se limita a 55–90 %, para evitar grises (saturación baja) y colores chillones (saturación muy alta).
 - La **luminosidad** se limita a 35–75 %, para evitar colores casi negros o casi blancos, donde el tono no se distingue.
 
+### Estilos de paleta
+
+Cada estilo usa el mismo reparto de tonos por la rueda, pero con otros rangos de saturación (S) y luminosidad (L):
+
+| Estilo | S | L | Resultado |
+|---|---|---|---|
+| Vibrante | 55–90 % | 35–75 % | colores vivos y variados (el original) |
+| Pastel | 45–75 % | 78–88 % | claros y suaves |
+| Oscura | 45–80 % | 18–32 % | profundos |
+| Apagada | 15–35 % | 35–60 % | tonos tierra, poco saturados |
+| Neón | 95–100 % | 50–60 % | saturación máxima |
+
+Los rangos están en un solo objeto (`STYLES`) en `app.js`, así que agregar un estilo nuevo es agregar una línea.
+
 ### Conversión de códigos
 
 - **HSL → RGB:** la rueda se divide en 6 sectores de 60°. En cada uno, un canal está al máximo, otro hace una rampa y el tercero vale 0. Después se ajusta por la luminosidad y se escala a 0–255.
@@ -86,6 +113,18 @@ El archivo `app.js` está dividido en funciones pequeñas, cada una con una sola
 
 Las entradas se leen **en el momento del clic**, no al cargar la página, para usar siempre la configuración actual.
 
+### Estado de la aplicación
+
+La paleta que se muestra se guarda en la variable `currentColors`, donde cada color es `{ h, s, l, locked }`. Así, cambiar el formato solo vuelve a pintar los mismos colores, y al generar una paleta nueva se conservan los que tienen `locked: true`.
+
+### Estilos aplicados desde JavaScript
+
+Todos los estilos están en `styles.css`, salvo el color de fondo de cada muestra, que se asigna con `element.style.backgroundColor`. Es la forma estándar de aplicar un valor que solo existe al ejecutarse: los colores son aleatorios, así que no se pueden escribir de antemano en la hoja de estilos.
+
+### Depuración
+
+Durante el desarrollo usé las DevTools del navegador: la consola para probar cada función por separado (por ejemplo `generateColors(6)` o `rgbToHex(hslToRgb(17, 78, 58))`) y encontrar errores, y la pestaña Elements para revisar las tarjetas creadas por JavaScript.
+
 ### HTML semántico y accesibilidad
 
 - Estructura con `header`, `main`, `section` y `footer`.
@@ -94,7 +133,8 @@ Las entradas se leen **en el momento del clic**, no al cargar la página, para u
 - Foco visible en todos los controles al navegar con el teclado.
 - Contraste suficiente entre texto y fondo.
 - El aviso usa `role="status"` y `aria-live="polite"`, para que los lectores de pantalla lo anuncien.
-- Cada muestra de color tiene una etiqueta accesible, por ejemplo "Muestra de color #E77040".
+- Cada muestra de color es un botón con una etiqueta accesible, por ejemplo "Copiar #E77040", y el candado indica su estado con `aria-pressed`.
+- El aviso se oculta también para los lectores de pantalla cuando no está visible.
 
 ### Convenciones
 
@@ -115,7 +155,8 @@ Lo usé como profesor durante todo el desarrollo:
 - **Análisis antes de programar:** definimos las entradas, el proceso y las salidas de la aplicación, y aprendí cómo funcionan los modelos de color RGB, HEX y HSL con ejemplos interactivos.
 - **Diseño del algoritmo:** el reparto de tonos por la rueda (paso = 360 / n, con inicio aleatorio) lo deduje yo con preguntas guiadas.
 - **Revisión de código:** escribí el HTML y gran parte del JavaScript, y Claude revisó cada parte y me explicó los errores. Por ejemplo: rutas con barra invertida de Windows, comillas que chocaban dentro de un selector, un `1` escrito en lugar de la letra `l` en la fórmula del offset, o un label que no coincidía con el id de su input.
-- **Código generado:** la función `hslToRgb` (una fórmula estándar), la función `renderPalette`, la parte del aviso y la hoja de estilos `styles.css` fueron escritas por Claude a mi pedido, a partir del diseño definido, y después las revisé y probé.
+- **Código generado:** la función `hslToRgb` (una fórmula estándar), la función `renderPalette`, la parte del aviso, la hoja de estilos `styles.css` y los extras (copiar, bloquear, guardar y animaciones) fueron escritos por Claude a mi pedido, a partir del diseño definido, y después los revisé y probé.
+- **Revisión como evaluador:** le pedí que revisara la demo publicada contra la consigna. A partir de esa revisión corregí que el cambio de formato no actualizaba los códigos y que el aviso seguía disponible para lectores de pantalla aunque no se viera, y cambié el diseño de escritorio para que la paleta se vea completa sin bajar.
 
 ### Google Stitch, para el diseño visual
 
